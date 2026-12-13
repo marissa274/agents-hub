@@ -141,6 +141,48 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(items("source=inconnu&thread=" + tid), [])
         self.assertEqual(items("thread=" + tid), [])
 
+    # ---------- Cursor ----------
+    def cursor_files(self, chat):
+        base = os.path.join(self.home, ".cursor", "projects", "-w", "agent-transcripts", chat)
+        p = os.path.join(base, chat + ".jsonl")
+        lines = [json.dumps({"role": "user", "message": {"content": [{"type": "text", "text": "<timestamp>ts</timestamp>\n<user_query>Répare le bug</user_query>"}]}}),
+                 json.dumps({"role": "assistant", "message": {"content": [{"type": "tool_use", "name": "Shell", "input": {"command": "make test"}}]}})]
+        os.makedirs(base, exist_ok=True)
+        write(p, "".join(l + "\n" for l in lines))
+        mdir = os.path.join(self.home, ".cursor", "chats", "deadbeef", chat); os.makedirs(mdir, exist_ok=True)
+        write(os.path.join(mdir, "meta.json"), json.dumps({"cwd": "/w", "title": "Bug Cursor"}) + "\n")
+        return p
+
+    def test_cursor_session_shows_up_in_hub(self):
+        time.sleep(1.2)  # l'adaptateur Cursor a pris son état initial
+        chat = "abcd1234-0000-4000-8000-000000000001"
+        self.cursor_files(chat)  # session abcd1234 (8 premiers caractères de l'id Cursor)
+        for _ in range(75):
+            if any(e.get("source") == "cursor" and e.get("session") == "abcd1234" for e in self.events()): break
+            time.sleep(0.2)
+        ev = [e for e in self.events() if e.get("source") == "cursor" and e.get("session") == "abcd1234"]
+        self.assertTrue(ev, "aucun événement Cursor dans le flux")
+        prompt = [e for e in ev if e.get("event") == "UserPromptSubmit"]
+        self.assertEqual(prompt[0]["detail"], "Répare le bug")  # enveloppe Cursor retirée
+        self.assertEqual(prompt[0]["cwd"], "/w")
+        self.assertTrue(any(e.get("tool") == "Bash" and e.get("detail") == "make test" for e in ev), ev)
+        self.assertEqual(self.title("abcd1234"), "Bug Cursor")
+        def items(qs):
+            r, b = self.get("/api/transcript?" + qs); self.assertEqual(r.status, 200); return json.loads(b)["items"]
+        got = items("source=cursor&session=abcd1234")
+        self.assertEqual([i["k"] for i in got], ["mission", "tool"], got)
+        self.assertEqual(got[0]["t"], "Répare le bug")
+        self.assertEqual((got[1]["name"], got[1]["t"]), ("Bash", "make test"))
+        self.assertEqual(items("source=cursor&session=../../x"), [])
+        self.assertEqual(items("source=cursor&thread=../../x"), [])
+
+    def test_ui_knows_cursor(self):
+        html = read(os.path.join(REPO, "ui", "index.html"))
+        self.assertIn('"cursor":"Orchestrateur Cursor"', html)  # LABEL
+        self.assertIn('"cursor":"CU"', html)  # INIT
+        self.assertIn('e.source==="cursor"', html)
+        self.assertIn('run.source?"/api/transcript?source="', html)
+
     def test_since_not_a_number(self):
         r, b = self.get("/api/events?since=abc")
         self.assertEqual(r.status, 200); self.assertIn("events", json.loads(b))

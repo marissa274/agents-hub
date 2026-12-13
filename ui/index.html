@@ -128,7 +128,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding-blo
 .an{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .as{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .badge{font-size:11px;font-weight:500;border:1px solid var(--border);border-radius:6px;padding:0 6px;color:var(--muted);white-space:nowrap}
-.badge.codex{color:var(--fg)}
+.badge.codex,.badge.cursor{color:var(--fg)}
 .now{font-size:12.5px;background:var(--subtle);border-radius:8px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chip{font-size:11.5px;border:1px solid var(--border);border-radius:6px;padding:0 6px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -274,11 +274,12 @@ const ICON={
   permission:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4v5"/><circle cx="8" cy="12" r=".6" fill="currentColor"/></svg>',
   done:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>'
 };
-const LABEL={"":"Orchestrateur Claude","codex":"Orchestrateur Codex"};
-const INIT={"":"CL","codex":"CX","product-manager":"PM","architecte":"AR","ux-designer":"UX","developpeur":"DV","redacteur-doc":"RD","reviewer":"RV"};
+const LABEL={"":"Orchestrateur Claude","codex":"Orchestrateur Codex","cursor":"Orchestrateur Cursor"};
+const INIT={"":"CL","codex":"CX","cursor":"CU","product-manager":"PM","architecte":"AR","ux-designer":"UX","developpeur":"DV","redacteur-doc":"RD","reviewer":"RV"};
 const nameOf=n=>LABEL[n]??n;
-const initials=n=>INIT[n]??(n.replace(/^codex · /,"").split(/[-_ ·]+/).filter(Boolean).map(w=>w[0]).join("").slice(0,2).toUpperCase()||"AG");
+const initials=n=>INIT[n]??(n.replace(/^(codex|cursor) · /,"").split(/[-_ ·]+/).filter(Boolean).map(w=>w[0]).join("").slice(0,2).toUpperCase()||"AG");
 const isCodex=n=>n==="codex"||n.startsWith("codex ·");
+const isCursor=n=>n==="cursor"||n.startsWith("cursor ·");
 
 let titles={}, lastTitles="", all=[], since=0, roles={}, selected="auto", openName=null, openRun=null, lastSig="", booted=false, lastAlertKey="";
 
@@ -287,10 +288,11 @@ function sessions(){
   const m={};
   for(const e of all){
     if(!e.session) continue;
-    const s=m[e.session]??=({id:e.session,first:e.ts,last:e.ts,cwd:"",prompt:"",codex:false,n:0});
+    const s=m[e.session]??=({id:e.session,first:e.ts,last:e.ts,cwd:"",prompt:"",codex:false,cursor:false,n:0});
     s.first=Math.min(s.first,e.ts); s.last=Math.max(s.last,e.ts); s.n++;
     if(e.cwd&&!s.cwd) s.cwd=e.cwd;
     if(e.source==="codex") s.codex=true;
+    if(e.source==="cursor") s.cursor=true;
     if(e.event==="UserPromptSubmit"&&e.detail&&!s.prompt&&!e.agent_id) s.prompt=e.detail;
   }
   return Object.values(m).sort((a,b)=>b.last-a.last);
@@ -303,7 +305,7 @@ function currentSession(list){ return selected==="auto"?(list.find(s=>!pinnedEls
 function derive(sid){
   const ev=all.filter(e=>e.session===sid);
   const agents={}, get=n=>agents[n]??=({name:n,tools:0,skills:{},toolsUsed:{},acts:[],status:"idle",now:"",runs:[],transcript:""});
-  const orch=ev.some(e=>e.source==="codex")?"codex":"";
+  const orch=ev.some(e=>e.source==="codex")?"codex":ev.some(e=>e.source==="cursor")?"cursor":"";
   for(const e of ev){
     const n=e.agent||"";
     if((e.event==="SubagentStart"||e.event==="SubagentStop")&&!n) continue;
@@ -314,7 +316,7 @@ function derive(sid){
       if(e.agent_id) addRun(a,e); else if(e.transcript) a.transcript=e.transcript;
       a.tools++; a.toolsUsed[e.tool]=(a.toolsUsed[e.tool]||0)+1;
       if(e.tool==="Skill"&&e.detail) a.skills[e.detail]=(a.skills[e.detail]||0)+1;
-      if(e.tool==="Agent"||e.tool==="Task"||e.tool==="spawn_agent"){const nm=e.detail.split(":")[0].trim(), ok=e.tool!=="spawn_agent"||(e.detail.includes(":")&&/^[\w.-]+$/.test(nm)); const sub=ok&&nm?(e.tool==="spawn_agent"?"codex · ":"")+nm:""; if(sub&&agents[sub]?.status!=="active"){const s=get(sub); s.status="active"; s.now="Lancé par l'orchestrateur";}}
+      if(e.tool==="Agent"||e.tool==="Task"||e.tool==="spawn_agent"){const nm=e.detail.split(":")[0].trim(), ok=e.tool!=="spawn_agent"||(e.detail.includes(":")&&/^[\w.-]+$/.test(nm)); const sub=ok&&nm&&e.source!=="cursor"?(e.tool==="spawn_agent"?"codex · ":"")+nm:""; if(sub&&agents[sub]?.status!=="active"){const s=get(sub); s.status="active"; s.now="Lancé par l'orchestrateur";}}  /* Cursor : la carte du sous-agent vient de sa propre transcription, pas de ce détail */
       a.now=verb(e);
     }
     else if(e.event==="UserPromptSubmit"){const a=get(n);if(e.transcript)a.transcript=e.transcript;a.status="active";a.now="Nouvelle demande";}
@@ -325,9 +327,9 @@ function derive(sid){
 }
 function addRun(a,e){
   if(!e.agent_id) return;
-  const cx=e.source==="codex", r=a.runs.find(r=>r.id===e.agent_id);
-  if(!r) a.runs.push({id:e.agent_id,ts:e.ts,codex:cx,path:cx?(e.transcript||""):""});
-  else if(cx&&!r.path&&e.transcript) r.path=e.transcript;  // le chemin arrive parfois avec un événement suivant
+  const ad=e.source==="codex"||e.source==="cursor", r=a.runs.find(r=>r.id===e.agent_id);
+  if(!r) a.runs.push({id:e.agent_id,ts:e.ts,codex:e.source==="codex",source:e.source||"",path:ad?(e.transcript||""):""});
+  else if(ad&&!r.path&&e.transcript) r.path=e.transcript;  // le chemin arrive parfois avec un événement suivant
 }
 
 /* ---------- textes du flux ---------- */
@@ -360,7 +362,7 @@ function shortQuestion(t){
   return q.length>140?q.slice(0,137)+"…":q;
 }
 function attention(e){
-  const codex=e.source==="codex", app=codex?"Codex":"Claude";
+  const app=e.source==="codex"?"Codex":e.source==="cursor"?"Cursor":"Claude";
   if(e.event==="Stop"){
     return isQuestion(e.detail)?{type:"question",title:"L'orchestrateur te pose une question",msg:shortQuestion(e.detail)}
                                 :{type:"done",title:"L'orchestrateur a fini",msg:"Retourne dans "+app+" pour voir sa réponse."};
@@ -430,7 +432,7 @@ function render(){
   const list=sessions(), s=currentSession(list);
   const sel=$("session"), recent=list.filter(x=>Date.now()/1000-x.last<86400);
   sel.innerHTML=`<option value="auto">Travail en cours${s&&selected==="auto"?" · "+esc(base(s.cwd)||"projet"):""}</option>`+
-    recent.map(x=>`<option value="${x.id}" ${x.id===selected?"selected":""}>${esc(base(x.cwd)||"projet")} · ${esc((taskTitle(x)||"sans titre").slice(0,60))} · ${hm(x.first)}${x.codex?" · Codex":""}</option>`).join("");
+    recent.map(x=>`<option value="${x.id}" ${x.id===selected?"selected":""}>${esc(base(x.cwd)||"projet")} · ${esc((taskTitle(x)||"sans titre").slice(0,60))} · ${hm(x.first)}${x.codex?" · Codex":x.cursor?" · Cursor":""}</option>`).join("");
   sel.value=selected;
   const lastTs=all.length?all[all.length-1].ts:0, on=lastTs&&Date.now()/1000-lastTs<25;
   $("livedot").className="dot"+(on?" on":"");
@@ -438,7 +440,7 @@ function render(){
   const pt=$("ptitle");
   if(s){ const n=winName(s); pt.textContent=n; pt.title=n; } else { pt.textContent="Agents Hub"; pt.removeAttribute("title"); }
   if(!s){
-    $("feed").innerHTML='<div class="empty">Rien pour l\'instant. Lance <span class="mono">/hub</span> avec une tâche dans Claude ou Codex : le travail apparaîtra ici.</div>';
+    $("feed").innerHTML='<div class="empty">Rien pour l\'instant. Lance <span class="mono">/hub</span> avec une tâche dans Claude, Codex ou Cursor : le travail apparaîtra ici.</div>';
     $("agents").innerHTML=""; renderIdle({}); return;
   }
   const {ev,agents,orch}=derive(s.id);
@@ -483,7 +485,7 @@ function card(n,a,s){
   const tools=Object.entries(a.toolsUsed).filter(([k])=>k!=="Skill").sort((x,y)=>y[1]-x[1]).slice(0,5).map(([k,v])=>`<span class="chip" title="${esc(k)}">${esc(toolLabel(k))} ${v}</span>`).join("");
   return `<button class="agent ${a.status==="active"?"active":""}" data-name="${esc(n)}" type="button">
     <div class="ah"><span class="av">${esc(initials(n))}</span><div style="min-width:0"><div class="an">${esc(nameOf(n))}</div>
-    <div class="as"><span class="dot ${dot}"></span>${st} · ${a.tools} actions <span class="badge ${isCodex(n)?"codex":""}">${isCodex(n)?"Codex":"Claude"}</span>${scope}</div></div></div>
+    <div class="as"><span class="dot ${dot}"></span>${st} · ${a.tools} actions <span class="badge ${isCursor(n)?"cursor":isCodex(n)?"codex":""}">${isCursor(n)?"Cursor":isCodex(n)?"Codex":"Claude"}</span>${scope}</div></div></div>
     <div class="now">${esc(a.now||"—")}</div>
     ${skills||tools?`<div class="chips">${skills}${tools}</div>`:""}
   </button>`;
@@ -599,8 +601,8 @@ async function loadTranscript(scrollEnd){
   const stw=a.status==="active"?"En train de travailler":a.status==="done"?"Terminé":"";
   $("dstatus").textContent=[stw,a.now].filter((x,i,arr)=>x&&arr.indexOf(x)===i).join(" · ");
   const run=a.runs.find(r=>r.id===openRun);
-  let url=run?(run.path?"/api/transcript?path="+encodeURIComponent(run.path):run.codex?"/api/transcript?source=codex&thread="+encodeURIComponent(run.id):"/api/transcript?agent_id="+encodeURIComponent(run.id)):(a.transcript?"/api/transcript?path="+encodeURIComponent(a.transcript):"");
-  if(!url&&openName==="codex") url="/api/transcript?source=codex&session="+encodeURIComponent(s.id);
+  let url=run?(run.path?"/api/transcript?path="+encodeURIComponent(run.path):run.source?"/api/transcript?source="+encodeURIComponent(run.source)+"&thread="+encodeURIComponent(run.id):"/api/transcript?agent_id="+encodeURIComponent(run.id)):(a.transcript?"/api/transcript?path="+encodeURIComponent(a.transcript):"");
+  if(!url&&(openName==="codex"||openName==="cursor")) url="/api/transcript?source="+openName+"&session="+encodeURIComponent(s.id);
   if(!url){$("dbody").innerHTML='<div class="empty">Le détail apparaîtra dès la première action.</div>';return;}
   let items=[]; try{items=(await (await fetch(url)).json()).items;}catch(e){}
   const sig=url+items.length+":"+(items.at(-1)?.t||"").length; if(sig===lastSig) return; lastSig=sig;
