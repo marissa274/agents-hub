@@ -135,6 +135,9 @@ def current_task():
 
 
 def main(argv):
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     if "--hook" in argv: return 0  # compat : les anciens hooks n'ouvrent plus rien
     if argv and argv[0] in ("auto", "--auto"): sid = ""
     elif len(argv) > 1 and argv[0] == "session": sid = clean_sid(argv[1])

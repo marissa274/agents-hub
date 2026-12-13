@@ -96,6 +96,14 @@ class Hook(unittest.TestCase):
             self.assertEqual(ow.main(["--hook"]), 0)
         self.assertEqual(out.getvalue(), "")
 
+    def test_help_exits_without_opening(self):
+        rc = ow.main(["--help"])
+        self.assertEqual(rc, 0)
+
+    def test_help_short_exits_without_opening(self):
+        rc = ow.main(["-h"])
+        self.assertEqual(rc, 0)
+
 
 class MainSession(unittest.TestCase):
     def setUp(self): self.out = io.StringIO()
