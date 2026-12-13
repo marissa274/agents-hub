@@ -26,7 +26,9 @@ GRACE = 20       # secondes : une fenêtre qui vient d'être ouverte met un mome
 GLOBAL_GUARD = 3 # secondes : garde courte entre deux ouvertures, toutes tâches confondues
 SETTLE = 5       # secondes : après un démarrage du serveur, les fenêtres existantes se reconnectent
 POLL = 0.5       # secondes : cadence de relecture de /api/windows en attendant qu'une fenêtre se déclare
-CHROMES = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "brave-browser", "microsoft-edge"]
+# Noms des binaires selon les distributions : Brave est « brave » sur Arch (brave-browser sur Debian/Fedora),
+# Edge stable fournit aussi « microsoft-edge-stable ».
+CHROMES = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "brave-browser", "brave", "microsoft-edge", "microsoft-edge-stable"]
 
 
 def should_open(n, up, last_open, now, sid="", views=None, last_any=0):

@@ -34,6 +34,12 @@ L'installation ne remplace rien de ce que tu as déjà et sauvegarde tes réglag
 - **Claude Code** : redémarre-le.
 - **Codex** (configuré automatiquement s'il est installé) : lance `codex`, tape `/hooks`, puis approuve les hooks d'Agents Hub. Codex ne les exécute qu'après ton accord.
 
+### Linux
+
+Testé pour l'instant sur Debian 12 (bookworm) avec Python 3.11, en session sans affichage graphique : l'installation, les hooks, le serveur et la désinstallation fonctionnent, et sans affichage le hub affiche son URL au lieu d'ouvrir une fenêtre. Sous Linux, le hub cherche un navigateur basé sur Chromium pour ouvrir sa fenêtre : Chrome (`google-chrome`, `google-chrome-stable`), Chromium (`chromium`, `chromium-browser`), Brave (`brave-browser`, et `brave` sur les distributions basées sur Arch) et Edge (`microsoft-edge`, `microsoft-edge-stable`). Si aucun d'eux n'est installé, ton navigateur par défaut est utilisé à la place.
+
+Si tu le testes sur une autre distribution, ajoute-la à cette liste (voir [Contribuer](CONTRIBUTING.md)).
+
 ## Utilisation
 
 | | Claude Code | Codex |
