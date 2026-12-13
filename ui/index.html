@@ -178,6 +178,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding-blo
 .it.mission{background:var(--primary-soft);border-color:transparent}
 .it.mission .lab{color:var(--primary-text)}
 .it.tool{background:var(--subtle);border-color:transparent}
+.version{text-align:center;font-size:11.5px;color:var(--muted);padding:8px 0 4px}
 .res{border:1px dashed var(--border);border-radius:10px;font-size:12.5px;color:var(--muted);margin-top:-4px}
 .res summary{cursor:pointer;padding:8px 16px;list-style:none;display:flex;gap:8px;align-items:baseline;min-width:0}
 .res summary::-webkit-details-marker{display:none}
@@ -255,6 +256,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding-blo
     </div>
   </aside>
 </main>
+
+<footer class="version">Version : @@AGENTS_HUB_VERSION@@</footer>
 
 <div id="shade"></div>
 <aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle" inert>

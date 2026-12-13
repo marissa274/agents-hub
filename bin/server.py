@@ -4,7 +4,7 @@ try:
     import tomllib  # Python 3.11+
 except ImportError:
     tomllib = None
-import glob, http.server, json, os, sys, threading, time, urllib.parse
+import glob, http.server, json, os, subprocess, sys, threading, time, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import ROOT, EV, SC, CLAUDE, CODEX, PORT, short
 from adapters import ADAPTERS
@@ -14,6 +14,18 @@ UI = os.path.join(ROOT, "ui", "index.html")
 HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}  # contre le DNS rebinding
 START = time.time()
 WINDOWS = {}; WLOCK = threading.Lock()  # une entrée par connexion /api/alive (= une fenêtre) -> (tâche affichée, épinglée)
+
+def version():
+    """Version courte du dépôt git (ex: short commit) ; "inconnu" si le dossier n'est pas un repo git."""
+    try:
+        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=5)
+        if r.returncode == 0:
+            v = r.stdout.strip()
+            if v: return v
+    except Exception: pass
+    return "inconnu"
+
+VERSION = version()
 
 def tool_summary(name, i):
     if not isinstance(i, dict): return short(i, 300)
@@ -298,7 +310,8 @@ class H(http.server.BaseHTTPRequestHandler):
         if u.path == "/api/agents":
             return self.send(json.dumps(list_agents()))
         if u.path in ("/", "/index.html"):
-            with open(UI, "rb") as f: return self.send(f.read(), "text/html; charset=utf-8")
+            with open(UI, "rb") as f: data = f.read()
+            return self.send(data.replace(b"@@AGENTS_HUB_VERSION@@", VERSION.encode()), "text/html; charset=utf-8")
         return self.send("Not found", "text/plain; charset=utf-8", 404)
 
 class S(http.server.ThreadingHTTPServer):

@@ -57,6 +57,15 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.get("/index.html")[0].status, 200)
         self.assertEqual(self.get("/", host=f"localhost:{self.port}")[0].status, 200)
 
+    def test_index_shows_version(self):
+        r, body = self.get("/")
+        self.assertEqual(r.status, 200)
+        exp = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+        self.assertTrue(exp)
+        self.assertIn(exp.encode(), body)
+        self.assertNotIn(b"@@AGENTS_HUB_VERSION@@", body)
+        self.assertIn(b"Version :", body)
+
     def test_bad_host_forbidden(self):
         self.assertEqual(self.get("/", host="evil.com")[0].status, 403)
         self.assertEqual(self.get("/api/agents", host=f"evil.com:{self.port}")[0].status, 403)
