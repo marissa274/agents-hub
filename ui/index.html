@@ -185,8 +185,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding-blo
 .res summary b{font-weight:600;color:var(--good);flex:none}
 .res.err summary b{color:var(--crit)}
 .res summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.res summary::after{content:"Voir le détail";margin-left:auto;flex:none;font-size:11.5px;text-decoration:underline}
-.res[open] summary::after{content:"Masquer"}
+.res summary::after{content:var(--show-details,"Voir le détail");margin-left:auto;flex:none;font-size:11.5px;text-decoration:underline}
+.res[open] summary::after{content:var(--hide-details,"Masquer")}
 .res pre{margin:0;padding:0 16px 12px;font:11.5px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
 </style>
 </head>
@@ -194,16 +194,16 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding-blo
 <header>
   <div class="bar">
     <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.6" fill="currentColor"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.6" fill="currentColor" opacity=".75"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.6" fill="currentColor" opacity=".75"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.6" fill="currentColor"/></svg></span>Agents Hub</div>
-    <label for="session" class="muted" style="font-size:12.5px">Travail</label>
+    <label for="session" class="muted" style="font-size:12.5px" data-i18n="work">Travail</label>
     <span class="selwrap"><select id="session" class="select"></select></span>
     <span class="spacer"></span>
-    <div class="theme" role="group" aria-label="Thème">
-      <button type="button" data-theme-btn="rose" aria-pressed="false">Rose</button>
-      <button type="button" data-theme-btn="light" aria-pressed="false">Clair</button>
-      <button type="button" data-theme-btn="dark" aria-pressed="false">Sombre</button>
+    <div class="theme" role="group" aria-label="Thème" data-i18n-aria="theme">
+      <button type="button" data-theme-btn="rose" aria-pressed="false" data-i18n="rose">Rose</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n="light">Clair</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n="dark">Sombre</button>
     </div>
-    <button id="notif" class="btn" type="button">Activer les notifications</button>
-    <span class="pill"><span class="dot" id="livedot"></span><span id="livetxt">En attente d'activité</span></span>
+    <button id="notif" class="btn" type="button" data-i18n="enableNotifications">Activer les notifications</button>
+    <span class="pill"><span class="dot" id="livedot"></span><span id="livetxt" data-i18n="waitingActivity">En attente d'activité</span></span>
   </div>
 </header>
 
@@ -217,33 +217,33 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding-blo
     </section>
 
     <section class="stats">
-      <div class="card stat"><div class="l">Durée</div><div class="v" id="s-dur">0 min</div></div>
-      <div class="card stat"><div class="l">Actions</div><div class="v" id="s-act">0</div></div>
-      <div class="card stat"><div class="l">Agents mobilisés</div><div class="v" id="s-ag">0</div></div>
-      <div class="card stat"><div class="l">Skills utilisées</div><div class="v" id="s-sk">0</div></div>
+      <div class="card stat"><div class="l" data-i18n="duration">Durée</div><div class="v" id="s-dur">0 min</div></div>
+      <div class="card stat"><div class="l" data-i18n="actions">Actions</div><div class="v" id="s-act">0</div></div>
+      <div class="card stat"><div class="l" data-i18n="agentsUsed">Agents mobilisés</div><div class="v" id="s-ag">0</div></div>
+      <div class="card stat"><div class="l" data-i18n="skillsUsed">Skills utilisées</div><div class="v" id="s-sk">0</div></div>
     </section>
 
     <section class="charts">
       <div class="card">
-        <div class="card-h"><div><h2 class="card-t">Activité</h2><p class="card-d" id="act-sub">Actions par minute</p></div></div>
+        <div class="card-h"><div><h2 class="card-t" data-i18n="activity">Activité</h2><p class="card-d" id="act-sub" data-i18n="actionsMinute">Actions par minute</p></div></div>
         <div class="card-b chart" id="area"></div>
       </div>
       <div class="card">
-        <div class="card-h"><div><h2 class="card-t">Actions par agent</h2><p class="card-d">Sur ce travail</p></div></div>
+        <div class="card-h"><div><h2 class="card-t" data-i18n="actionsAgent">Actions par agent</h2><p class="card-d" data-i18n="onThisWork">Sur ce travail</p></div></div>
         <div class="card-b" id="bars"></div>
       </div>
     </section>
 
     <section>
-      <div class="card-h" style="padding:0 2px 10px"><div><h2 class="card-t">Agents sur ce travail</h2><p class="card-d">Clique sur un agent pour suivre son travail en direct</p></div></div>
+      <div class="card-h" style="padding:0 2px 10px"><div><h2 class="card-t" data-i18n="agentsOnWork">Agents sur ce travail</h2><p class="card-d" data-i18n="agentHint">Clique sur un agent pour suivre son travail en direct</p></div></div>
       <div class="agents" id="agents"></div>
-      <div style="margin-top:14px" id="idlewrap"><p class="card-d" style="margin:0 0 6px">Disponibles</p><div class="idle-list" id="idle"></div></div>
+      <div style="margin-top:14px" id="idlewrap"><p class="card-d" style="margin:0 0 6px" data-i18n="available">Disponibles</p><div class="idle-list" id="idle"></div></div>
     </section>
   </div>
 
   <aside class="col">
     <div class="card">
-      <div class="card-h"><div><h2 class="card-t">Reviewer</h2><p class="card-d">Points gagnés en trouvant des bugs</p></div></div>
+      <div class="card-h"><div><h2 class="card-t">Reviewer</h2><p class="card-d" data-i18n="reviewPoints">Points gagnés en trouvant des bugs</p></div></div>
       <div class="card-b">
         <div class="score"><b id="total">0</b><span class="muted">points</span></div>
         <div id="cycles" style="margin:10px 0 6px"></div>
@@ -251,22 +251,273 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding-blo
       </div>
     </div>
     <div class="card">
-      <div class="card-h"><div><h2 class="card-t">Flux en direct</h2><p class="card-d">Seulement le travail sélectionné</p></div></div>
+      <div class="card-h"><div><h2 class="card-t" data-i18n="liveFeed">Flux en direct</h2><p class="card-d" data-i18n="selectedWork">Seulement le travail sélectionné</p></div></div>
       <div class="card-b"><div class="feed" id="feed"></div></div>
     </div>
   </aside>
 </main>
 
-<footer class="version">Version : @@AGENTS_HUB_VERSION@@</footer>
+<footer class="version"><span data-i18n="version">Version :</span> @@AGENTS_HUB_VERSION@@</footer>
 
 <div id="shade"></div>
 <aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle" inert>
-  <div class="dh"><span class="av" id="dav"></span><h2 id="dtitle"></h2><span class="spacer"></span><span class="selwrap" id="drunswrap"><select id="druns" class="select" aria-label="Mission affichée"></select></span><button id="dclose" class="btn" type="button" aria-label="Fermer">Fermer</button></div>
+  <div class="dh"><span class="av" id="dav"></span><h2 id="dtitle"></h2><span class="spacer"></span><span class="selwrap" id="drunswrap"><select id="druns" class="select" aria-label="Mission affichée" data-i18n-aria="displayedMission"></select></span><button id="dclose" class="btn" type="button" aria-label="Fermer" data-i18n-aria="close" data-i18n="close">Fermer</button></div>
   <div class="ds"><span class="dot" id="ddot"></span><span id="dstatus"></span></div>
   <div id="dbody"></div>
 </aside>
 
 <script>
+const TEXT={
+  fr:{
+    work:"Travail",
+    rose:"Rose",
+    light:"Clair",
+    dark:"Sombre",
+    enableNotifications:"Activer les notifications",
+    waitingActivity:"En attente d'activité",
+    duration:"Durée",
+    actions:"Actions",
+    agentsUsed:"Agents mobilisés",
+    skillsUsed:"Skills utilisées",
+    activity:"Activité",
+    actionsMinute:"Actions par minute",
+    actionsAgent:"Actions par agent",
+    onThisWork:"Sur ce travail",
+    agentsOnWork:"Agents sur ce travail",
+    agentHint:"Clique sur un agent pour suivre son travail en direct",
+    available:"Disponibles",
+    reviewPoints:"Points gagnés en trouvant des bugs",
+    liveFeed:"Flux en direct",
+    selectedWork:"Seulement le travail sélectionné",
+    close:"Fermer",
+    theme:"Thème",
+    displayedMission:"Mission affichée",
+    version:"Version :",
+    showDetails:"Voir le détail",
+    hideDetails:"Masquer",
+    claudeOrchestrator:"Orchestrateur Claude",
+    codexOrchestrator:"Orchestrateur Codex",
+    starting:"Démarre",
+    done:"Terminé",
+    launched:"Lancé par l'orchestrateur",
+    newRequest:"Nouvelle demande",
+    waitingReply:"Attend ta réponse",
+    read:"Lit ",
+    edit:"Modifie ",
+    files:"des fichiers",
+    write:"Écrit ",
+    execute:"Exécute : ",
+    searchOpen:"Cherche « ",
+    searchClose:" »",
+    useSkill:"Utilise la skill ",
+    delegate:"Délègue à ",
+    startSubagent:"Lance un sous-agent : ",
+    asks:"Te pose une question",
+    searchWeb:"Cherche sur le web : ",
+    readWeb:"Lit une page web",
+    action:"Action",
+    orchestratorQuestion:"L'orchestrateur te pose une question",
+    orchestratorDone:"L'orchestrateur a fini",
+    returnTo:"Retourne dans ",
+    seeReply:" pour voir sa réponse.",
+    replyIn:"Réponds-lui dans ",
+    needsPermission:" attend ta permission",
+    goTo:"Va dans ",
+    acceptOrDeny:" pour accepter ou refuser.",
+    waitingForReply:" attend ta réponse",
+    needsYou:" a besoin de toi",
+    project:"projet",
+    untitled:"sans titre",
+    active:"Actif",
+    resting:"Au repos",
+    yourTurn:"À toi",
+    inProgress:"En cours",
+    ready:"Prêt",
+    notificationsOn:"Notifications activées",
+    readFile:"Lit le fichier ",
+    editFile:"Modifie le fichier ",
+    writeFile:"Écrit le fichier ",
+    inCode:" » dans le code",
+    searchFiles:"Cherche des fichiers : ",
+    delegateMission:"Délègue une mission : ",
+    updateTodo:"Met à jour sa liste de tâches",
+    runCommand:"Exécute une commande",
+    editFiles:"Modifie des fichiers",
+    launchSubagent:"Lance un sous-agent",
+    failure:"Échec",
+    success:"Réussi",
+    nothing:"(rien)",
+    yourRequest:"Ta demande",
+    missionReceived:"Mission reçue",
+    message:"Message",
+    notStarted:"Pas encore lancé sur ce travail",
+    working:"En train de travailler",
+    serverStopped:"Serveur arrêté : lance bin/hub",
+    finishedMission:" a terminé sa mission",
+    startingMission:"commence sa mission",
+    you:"Toi",
+    chartAria:"Actions au fil du temps",
+    currentWork:"Travail en cours",
+    actionCount:"actions",
+    mission:"Mission",
+    notWorked:" n'a pas encore travaillé ici.",
+    actionsInterval:"Actions par tranche de {minutes} min",
+    noActions:"Aucune action pour l'instant.",
+    noWork:"Rien pour l'instant. Lance <span class=\"mono\">/hub</span> avec une tâche dans Claude ou Codex : le travail apparaîtra ici.",
+    noActivity:"Pas encore d'activité sur ce travail.",
+    noBugs:"Aucun bug signalé sur ce travail.",
+    loading:"Chargement…",
+    detailsLater:"Le détail apparaîtra dès la première action.",
+    nothingYet:"Rien encore.",
+    critical:"critique",
+    major:"majeur",
+    minor:"mineur",
+    style:"style",
+    reported:"signalé",
+    confirmed:"confirmé",
+    fixed:"corrigé",
+    rejected:"rejeté",
+    "description_architecte":"Architecte logiciel. Conçoit l'approche technique (schéma BD, migrations, routes, services, découpage) avant le code. À utiliser pour toute fonctionnalité qui touche la structure.",
+    "description_developpeur":"Développeur. Implémente un plan ou corrige les bugs trouvés par le reviewer, avec tests. Seul agent (avec le rédacteur) autorisé à modifier le code.",
+    "description_product-manager":"Chef de produit. Analyse un besoin, rédige user stories et critères d'acceptation, priorise. À utiliser avant de coder une nouvelle fonctionnalité.",
+    "description_redacteur-doc":"Rédacteur technique. Lit le code et produit documentation, guides d'API, notes de version / description de PR.",
+    "description_reviewer":"Code reviewer chasseur de bugs. Analyse un diff/branche, trouve des bugs réels et marque des points sur le scoreboard. Travaille en cycles (1, 2, 3) lancés par l'orchestrateur.",
+    "description_ux-designer":"Designer UX/UI. Propose les parcours, maquettes (ASCII ou HTML), et audite l'accessibilité (WCAG) des vues. À utiliser pour toute interface."
+  },
+  en:{
+    work:"Work",
+    rose:"Pink",
+    light:"Light",
+    dark:"Dark",
+    enableNotifications:"Enable notifications",
+    waitingActivity:"Waiting for activity",
+    duration:"Duration",
+    actions:"Actions",
+    agentsUsed:"Agents involved",
+    skillsUsed:"Skills used",
+    activity:"Activity",
+    actionsMinute:"Actions per minute",
+    actionsAgent:"Actions per agent",
+    onThisWork:"For this task",
+    agentsOnWork:"Agents on this task",
+    agentHint:"Click an agent to follow their work live",
+    available:"Available",
+    reviewPoints:"Points earned for finding bugs",
+    liveFeed:"Live feed",
+    selectedWork:"Only the selected task",
+    close:"Close",
+    theme:"Theme",
+    displayedMission:"Displayed mission",
+    version:"Version:",
+    showDetails:"View details",
+    hideDetails:"Hide",
+    claudeOrchestrator:"Claude orchestrator",
+    codexOrchestrator:"Codex orchestrator",
+    starting:"Starting",
+    done:"Done",
+    launched:"Launched by the orchestrator",
+    newRequest:"New request",
+    waitingReply:"Waiting for your reply",
+    read:"Reads ",
+    edit:"Edits ",
+    files:"files",
+    write:"Writes ",
+    execute:"Runs: ",
+    searchOpen:"Searches for “",
+    searchClose:"”",
+    useSkill:"Uses skill ",
+    delegate:"Delegates to ",
+    startSubagent:"Starts a subagent: ",
+    asks:"Asks you a question",
+    searchWeb:"Searches the web: ",
+    readWeb:"Reads a web page",
+    action:"Action",
+    orchestratorQuestion:"The orchestrator has a question for you",
+    orchestratorDone:"The orchestrator has finished",
+    returnTo:"Return to ",
+    seeReply:" to see its reply.",
+    replyIn:"Reply in ",
+    needsPermission:" is waiting for your permission",
+    goTo:"Go to ",
+    acceptOrDeny:" to allow or deny.",
+    waitingForReply:" is waiting for your reply",
+    needsYou:" needs your attention",
+    project:"project",
+    untitled:"untitled",
+    active:"Active",
+    resting:"Idle",
+    yourTurn:"Your turn",
+    inProgress:"In progress",
+    ready:"Ready",
+    notificationsOn:"Notifications enabled",
+    readFile:"Reads file ",
+    editFile:"Edits file ",
+    writeFile:"Writes file ",
+    inCode:"” in the code",
+    searchFiles:"Searches for files: ",
+    delegateMission:"Delegates a mission: ",
+    updateTodo:"Updates the task list",
+    runCommand:"Runs a command",
+    editFiles:"Edits files",
+    launchSubagent:"Starts a subagent",
+    failure:"Failed",
+    success:"Succeeded",
+    nothing:"(nothing)",
+    yourRequest:"Your request",
+    missionReceived:"Mission received",
+    message:"Message",
+    notStarted:"Not started on this task",
+    working:"Working",
+    serverStopped:"Server stopped: run bin/hub",
+    finishedMission:" completed their mission",
+    startingMission:"starts their mission",
+    you:"You",
+    chartAria:"Actions over time",
+    currentWork:"Current task",
+    actionCount:"actions",
+    mission:"Mission",
+    notWorked:" has not worked here yet.",
+    actionsInterval:"Actions per {minutes}-min interval",
+    noActions:"No actions yet.",
+    noWork:"Nothing yet. Run <span class=\"mono\">/hub</span> with a task in Claude or Codex: the work will appear here.",
+    noActivity:"No activity on this task yet.",
+    noBugs:"No bugs reported on this task.",
+    loading:"Loading…",
+    detailsLater:"Details will appear after the first action.",
+    nothingYet:"Nothing yet.",
+    critical:"critical",
+    major:"major",
+    minor:"minor",
+    style:"style",
+    reported:"reported",
+    confirmed:"confirmed",
+    fixed:"fixed",
+    rejected:"rejected",
+    "description_architecte":"Software architect. Designs the technical approach (database schema, migrations, routes, services, structure) before coding. Use for features affecting the structure.",
+    "description_developpeur":"Developer. Implements a plan or fixes bugs found by the reviewer, with tests. Only agent (along with the writer) allowed to modify code.",
+    "description_product-manager":"Product manager. Analyzes requirements, writes user stories and acceptance criteria, and prioritizes. Use before coding a new feature.",
+    "description_redacteur-doc":"Technical writer. Reads code and produces documentation, API guides, release notes and PR descriptions.",
+    "description_reviewer":"Bug-hunting code reviewer. Analyzes a diff or branch, finds real bugs and earns scoreboard points. Works in cycles (1, 2, 3) started by the orchestrator.",
+    "description_ux-designer":"UX/UI designer. Proposes user journeys and mockups (ASCII or HTML), and audits accessibility (WCAG). Use for any interface."
+  }
+};
+// Keep protocol values and user-provided text unchanged; localize the UI only.
+const lang=/^en(?:-|$)/i.test(navigator.language||"")?"en":"fr";
+function tr(key,values={}){
+  return TEXT[lang][key].replace(/\{(\w+)\}/g,(_,name)=>String(values[name]??""));
+}
+document.documentElement.lang=lang;
+document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=tr(el.dataset.i18n));
+document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",tr(el.dataset.i18nAria)));
+document.documentElement.style.setProperty("--show-details",JSON.stringify(tr("showDetails")));
+document.documentElement.style.setProperty("--hide-details",JSON.stringify(tr("hideDetails")));
+const SEVERITY_LABELS={critique:"critical",majeur:"major",mineur:"minor",style:"style"};
+const STATUS_LABELS={"signalé":"reported","confirmé":"confirmed","corrigé":"fixed","rejeté":"rejected"};
+function roleDescription(name){
+  const original=roles[name]?.description||"";
+  const key="description_"+name.replace(/^codex · /,"");
+  return TEXT.fr[key]===original?tr(key):original;
+}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const p2=n=>String(n).padStart(2,"0");
@@ -277,9 +528,17 @@ const ICON={
   permission:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4v5"/><circle cx="8" cy="12" r=".6" fill="currentColor"/></svg>',
   done:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>'
 };
-const LABEL={"":"Orchestrateur Claude","codex":"Orchestrateur Codex"};
+const LABEL={"":tr("claudeOrchestrator"),"codex":tr("codexOrchestrator")};
 const INIT={"":"CL","codex":"CX","product-manager":"PM","architecte":"AR","ux-designer":"UX","developpeur":"DV","redacteur-doc":"RD","reviewer":"RV"};
-const nameOf=n=>LABEL[n]??n;
+const EN_AGENT_NAMES={"architecte":"Architect","developpeur":"Developer","redacteur-doc":"Technical writer","product-manager":"Product manager","ux-designer":"UX designer","reviewer":"Reviewer"};
+const nameOf=n=>{
+  if(Object.prototype.hasOwnProperty.call(LABEL,n)) return LABEL[n];
+  const key=n.replace(/^codex · /,"");
+  // Translate only the shipped agents, not custom identities.
+  if(lang==="en"&&TEXT.fr["description_"+key]===roles[n]?.description&&Object.prototype.hasOwnProperty.call(EN_AGENT_NAMES,key))
+    return (n.startsWith("codex · ")?"codex · ":"")+EN_AGENT_NAMES[key];
+  return n;
+};
 const initials=n=>INIT[n]??(n.replace(/^codex · /,"").split(/[-_ ·]+/).filter(Boolean).map(w=>w[0]).join("").slice(0,2).toUpperCase()||"AG");
 const isCodex=n=>n==="codex"||n.startsWith("codex ·");
 
@@ -310,18 +569,18 @@ function derive(sid){
   for(const e of ev){
     const n=e.agent||"";
     if((e.event==="SubagentStart"||e.event==="SubagentStop")&&!n) continue;
-    if(e.event==="SubagentStart"){const a=get(n);addRun(a,e);a.status="active";a.now="Démarre";}
-    else if(e.event==="SubagentStop"){const a=get(n);addRun(a,e);a.status="done";a.now="Terminé";}
+    if(e.event==="SubagentStart"){const a=get(n);addRun(a,e);a.status="active";a.now=tr("starting");}
+    else if(e.event==="SubagentStop"){const a=get(n);addRun(a,e);a.status="done";a.now=tr("done");}
     else if(e.event==="PreToolUse"){
       const a=get(n); if(n) a.status="active";
       if(e.agent_id) addRun(a,e); else if(e.transcript) a.transcript=e.transcript;
       a.tools++; a.toolsUsed[e.tool]=(a.toolsUsed[e.tool]||0)+1;
       if(e.tool==="Skill"&&e.detail) a.skills[e.detail]=(a.skills[e.detail]||0)+1;
-      if(e.tool==="Agent"||e.tool==="Task"||e.tool==="spawn_agent"){const nm=e.detail.split(":")[0].trim(), ok=e.tool!=="spawn_agent"||(e.detail.includes(":")&&/^[\w.-]+$/.test(nm)); const sub=ok&&nm?(e.tool==="spawn_agent"?"codex · ":"")+nm:""; if(sub&&agents[sub]?.status!=="active"){const s=get(sub); s.status="active"; s.now="Lancé par l'orchestrateur";}}
+      if(e.tool==="Agent"||e.tool==="Task"||e.tool==="spawn_agent"){const nm=e.detail.split(":")[0].trim(), ok=e.tool!=="spawn_agent"||(e.detail.includes(":")&&/^[\w.-]+$/.test(nm)); const sub=ok&&nm?(e.tool==="spawn_agent"?"codex · ":"")+nm:""; if(sub&&agents[sub]?.status!=="active"){const s=get(sub); s.status="active"; s.now=tr("launched");}}
       a.now=verb(e);
     }
-    else if(e.event==="UserPromptSubmit"){const a=get(n);if(e.transcript)a.transcript=e.transcript;a.status="active";a.now="Nouvelle demande";}
-    else if(e.event==="Stop"){const a=get(n);if(e.transcript)a.transcript=e.transcript;a.status="done";a.now="Attend ta réponse";}
+    else if(e.event==="UserPromptSubmit"){const a=get(n);if(e.transcript)a.transcript=e.transcript;a.status="active";a.now=tr("newRequest");}
+    else if(e.event==="Stop"){const a=get(n);if(e.transcript)a.transcript=e.transcript;a.status="done";a.now=tr("waitingReply");}
   }
   get(orch);
   return {ev,agents,orch};
@@ -337,19 +596,19 @@ function addRun(a,e){
 function verb(e){
   const d=e.detail||"";
   switch(e.tool){
-    case "Read": return "Lit "+base(d);
-    case "Edit": return "Modifie "+base(d);
-    case "apply_patch": return "Modifie "+(d||"des fichiers");
-    case "Write": return "Écrit "+base(d);
-    case "Bash": return "Exécute : "+d;
-    case "Grep": case "Glob": return "Cherche « "+d+" »";
-    case "Skill": return "Utilise la skill "+d;
-    case "Agent": case "Task": { const [s,...r]=d.split(":"); return "Délègue à "+s+" :"+r.join(":"); }
-    case "spawn_agent": return "Lance un sous-agent : "+d;
-    case "AskUserQuestion": return "Te pose une question";
-    case "WebSearch": return "Cherche sur le web : "+d;
-    case "WebFetch": return "Lit une page web";
-    default: return (e.tool||"Action")+(d?" · "+d:"");
+    case "Read": return tr("read")+base(d);
+    case "Edit": return tr("edit")+base(d);
+    case "apply_patch": return tr("edit")+(d||tr("files"));
+    case "Write": return tr("write")+base(d);
+    case "Bash": return tr("execute")+d;
+    case "Grep": case "Glob": return tr("searchOpen")+d+tr("searchClose");
+    case "Skill": return tr("useSkill")+d;
+    case "Agent": case "Task": { const [s,...r]=d.split(":"); return tr("delegate")+s+" :"+r.join(":"); }
+    case "spawn_agent": return tr("startSubagent")+d;
+    case "AskUserQuestion": return tr("asks");
+    case "WebSearch": return tr("searchWeb")+d;
+    case "WebFetch": return tr("readWeb");
+    default: return (e.tool||tr("action"))+(d?" · "+d:"");
   }
 }
 function lastPara(t){ const p=String(t||"").trim().split(/\n\s*\n/).filter(x=>x.trim()); return (p.slice(-2).join("\n\n")||"").slice(-700); }
@@ -365,14 +624,14 @@ function shortQuestion(t){
 function attention(e){
   const codex=e.source==="codex", app=codex?"Codex":"Claude";
   if(e.event==="Stop"){
-    return isQuestion(e.detail)?{type:"question",title:"L'orchestrateur te pose une question",msg:shortQuestion(e.detail)}
-                                :{type:"done",title:"L'orchestrateur a fini",msg:"Retourne dans "+app+" pour voir sa réponse."};
+    return isQuestion(e.detail)?{type:"question",title:tr("orchestratorQuestion"),msg:shortQuestion(e.detail)}
+                                :{type:"done",title:tr("orchestratorDone"),msg:tr("returnTo")+app+tr("seeReply")};
   }
-  if(e.event==="PreToolUse"&&e.tool==="AskUserQuestion") return {type:"question",title:"L'orchestrateur te pose une question",msg:shortQuestion(e.detail+"?")||"Réponds-lui dans "+app+"."};
+  if(e.event==="PreToolUse"&&e.tool==="AskUserQuestion") return {type:"question",title:tr("orchestratorQuestion"),msg:shortQuestion(e.detail+"?")||tr("replyIn")+app+"."};
   if(e.event==="Notification"){
-    if(e.kind==="permission_prompt"||/permission/i.test(e.detail)) return {type:"permission",title:app+" attend ta permission",msg:"Va dans "+app+" pour accepter ou refuser."};
-    if(e.kind==="idle_prompt"||/waiting for your input/i.test(e.detail)) return {type:"question",title:app+" attend ta réponse",msg:""};
-    return {type:"permission",title:app+" a besoin de toi",msg:""};
+    if(e.kind==="permission_prompt"||/permission/i.test(e.detail)) return {type:"permission",title:app+tr("needsPermission"),msg:tr("goTo")+app+tr("acceptOrDeny")};
+    if(e.kind==="idle_prompt"||/waiting for your input/i.test(e.detail)) return {type:"question",title:app+tr("waitingForReply"),msg:""};
+    return {type:"permission",title:app+tr("needsYou"),msg:""};
   }
   return null;
 }
@@ -380,10 +639,10 @@ function feedRow(e){
   const a=attention(e);
   if(a) return `<div class="row notice ${a.type}"><time>${hm(e.ts)}</time><div><div class="who">${esc(a.title)}</div>${a.msg?`<div class="what">${esc(a.msg)}</div>`:""}</div></div>`;
   const who=nameOf(e.agent||"");
-  if(e.event==="SubagentStop") return e.agent?`<div class="row notice sub"><time>${hm(e.ts)}</time><div><div class="who">${esc(who)} a terminé sa mission</div></div></div>`:"";
+  if(e.event==="SubagentStop") return e.agent?`<div class="row notice sub"><time>${hm(e.ts)}</time><div><div class="who">${esc(who)}${tr("finishedMission")}</div></div></div>`:"";
   if(e.event==="SubagentStart"&&!e.agent) return "";
-  if(e.event==="SubagentStart") return `<div class="row"><time>${hm(e.ts)}</time><div><span class="who">${esc(who)}</span> <span class="what">commence sa mission</span></div></div>`;
-  if(e.event==="UserPromptSubmit") return `<div class="row"><time>${hm(e.ts)}</time><div><span class="who">Toi</span><div class="what">${esc(e.detail)}</div></div></div>`;
+  if(e.event==="SubagentStart") return `<div class="row"><time>${hm(e.ts)}</time><div><span class="who">${esc(who)}</span> <span class="what">${tr("startingMission")}</span></div></div>`;
+  if(e.event==="UserPromptSubmit") return `<div class="row"><time>${hm(e.ts)}</time><div><span class="who">${tr("you")}</span><div class="what">${esc(e.detail)}</div></div></div>`;
   if(e.event==="PreToolUse") return `<div class="row"><time>${hm(e.ts)}</time><div><span class="who">${esc(who)}</span><div class="what">${esc(verb(e))}</div></div></div>`;
   return "";
 }
@@ -394,7 +653,7 @@ function areaChart(ev,s){
   const end=Math.max(s.last,Date.now()/1000-s.last<120?Date.now()/1000:s.last);
   const span=Math.max(60,end-s.first), step=Math.max(60,Math.ceil(span/30/60)*60), nb=Math.max(2,Math.ceil(span/step));
   const bins=Array(nb).fill(0); for(const e of acts) bins[Math.min(nb-1,Math.floor((e.ts-s.first)/step))]++;
-  $("act-sub").textContent=step===60?"Actions par minute":`Actions par tranche de ${step/60} min`;
+  $("act-sub").textContent=step===60?tr("actionsMinute"):tr("actionsInterval",{minutes:step/60});
   const W=560,H=170,L=30,R=10,T=10,B=24,max=Math.max(4,...bins),nice=Math.ceil(max/4)*4;
   const x=i=>L+i*(W-L-R)/(nb-1), y=v=>T+(H-T-B)*(1-v/nice);
   const pts=bins.map((v,i)=>[x(i),y(v)]);
@@ -402,7 +661,7 @@ function areaChart(ev,s){
   const ticks=[0,nice/2,nice].map(v=>`<line class="grid-l" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+3.5}" text-anchor="end">${v}</text>`).join("");
   const xl=[0,Math.floor((nb-1)/2),nb-1].map(i=>`<text x="${x(i)}" y="${H-6}" text-anchor="${i===0?"start":i===nb-1?"end":"middle"}">${hm(s.first+i*step)}</text>`).join("");
   const last=pts[pts.length-1];
-  $("area").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Actions au fil du temps">${ticks}${xl}
+  $("area").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tr("chartAria")}">${ticks}${xl}
     <path d="${line} L${x(nb-1)} ${y(0)} L${x(0)} ${y(0)} Z" fill="var(--chart-fill)"/>
     <path d="${line}" fill="none" stroke="var(--chart)" stroke-width="2" stroke-linejoin="round"/>
     <line id="xh" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/>
@@ -423,25 +682,25 @@ function areaChart(ev,s){
 }
 function barChart(agents){
   const rows=Object.values(agents).filter(a=>a.tools>0).sort((a,b)=>b.tools-a.tools).slice(0,8);
-  if(!rows.length){$("bars").innerHTML='<div class="empty">Aucune action pour l\'instant.</div>';return;}
+  if(!rows.length){$("bars").innerHTML=`<div class="empty">${tr("noActions")}</div>`;return;}
   const max=rows[0].tools;
-  $("bars").innerHTML=rows.map(a=>`<div class="hbar" title="${esc(nameOf(a.name))} : ${a.tools} actions"><span class="n">${esc(nameOf(a.name))}</span><span class="track"><span class="fill" style="display:block;width:${(a.tools/max*100).toFixed(1)}%"></span></span><span class="v">${a.tools}</span></div>`).join("");
+  $("bars").innerHTML=rows.map(a=>`<div class="hbar" title="${esc(nameOf(a.name))} : ${a.tools} ${tr("actionCount")}"><span class="n">${esc(nameOf(a.name))}</span><span class="track"><span class="fill" style="display:block;width:${(a.tools/max*100).toFixed(1)}%"></span></span><span class="v">${a.tools}</span></div>`).join("");
 }
 
 /* ---------- rendu ---------- */
 function render(){
   const list=sessions(), s=currentSession(list);
   const sel=$("session"), recent=list.filter(x=>Date.now()/1000-x.last<86400);
-  sel.innerHTML=`<option value="auto">Travail en cours${s&&selected==="auto"?" · "+esc(base(s.cwd)||"projet"):""}</option>`+
-    recent.map(x=>`<option value="${x.id}" ${x.id===selected?"selected":""}>${esc(base(x.cwd)||"projet")} · ${esc((taskTitle(x)||"sans titre").slice(0,60))} · ${hm(x.first)}${x.codex?" · Codex":""}</option>`).join("");
+  sel.innerHTML=`<option value="auto">${tr("currentWork")}${s&&selected==="auto"?" · "+esc(base(s.cwd)||tr("project")):""}</option>`+
+    recent.map(x=>`<option value="${x.id}" ${x.id===selected?"selected":""}>${esc(base(x.cwd)||tr("project"))} · ${esc((taskTitle(x)||tr("untitled")).slice(0,60))} · ${hm(x.first)}${x.codex?" · Codex":""}</option>`).join("");
   sel.value=selected;
   const lastTs=all.length?all[all.length-1].ts:0, on=lastTs&&Date.now()/1000-lastTs<25;
   $("livedot").className="dot"+(on?" on":"");
-  $("livetxt").textContent=!lastTs?"En attente d'activité":(on?"Actif":"Au repos")+" · "+hm(lastTs);
+  $("livetxt").textContent=!lastTs?tr("waitingActivity"):(on?tr("active"):tr("resting"))+" · "+hm(lastTs);
   const pt=$("ptitle");
   if(s){ const n=winName(s); pt.textContent=n; pt.title=n; } else { pt.textContent="Agents Hub"; pt.removeAttribute("title"); }
   if(!s){
-    $("feed").innerHTML='<div class="empty">Rien pour l\'instant. Lance <span class="mono">/hub</span> avec une tâche dans Claude ou Codex : le travail apparaîtra ici.</div>';
+    $("feed").innerHTML=`<div class="empty">${tr("noWork")}</div>`;
     $("agents").innerHTML=""; renderIdle({}); return;
   }
   const {ev,agents,orch}=derive(s.id);
@@ -452,7 +711,7 @@ function render(){
   if(al){
     box.hidden=false; box.className="alert "+al.type; $("alertic").innerHTML=ICON[al.type];
     $("alerttitle").textContent=al.title; $("alertmsg").textContent=al.msg; $("alerttime").textContent=hm(alE.ts);
-    document.title=(al.type==="done"?"Terminé":"À toi")+" · "+winName(s);
+    document.title=(al.type==="done"?tr("done"):tr("yourTurn"))+" · "+winName(s);
     const key=alE.ts+al.type;
     if(booted&&key!==lastAlertKey) notify(al);
     lastAlertKey=key;
@@ -471,22 +730,22 @@ function render(){
   renderIdle(agents);
   // flux (récent en haut)
   const rows=ev.slice(-300).reverse().map(feedRow).filter(Boolean);
-  $("feed").innerHTML=rows.join("")||'<div class="empty">Pas encore d\'activité sur ce travail.</div>';
+  $("feed").innerHTML=rows.join("")||`<div class="empty">${tr("noActivity")}</div>`;
   renderScores(s);
   if(openName!==null) loadTranscript(false);
 }
-function winName(s){ const t=taskTitle(s); return (base(s.cwd)||"projet")+(t?" · "+t:""); }
+function winName(s){ const t=taskTitle(s); return (base(s.cwd)||tr("project"))+(t?" · "+t:""); }
 /* « mcp__codex_apps__github__list_recent_issues » -> « github · list_recent_issues » */
 function toolLabel(k){ if(!/^mcp__/.test(k)) return k; const p=k.split("__").filter(Boolean); return p.length>2?p[p.length-2]+" · "+p[p.length-1]:p.slice(1).join(" · "); }
 function card(n,a,s){
   const dot=a.status==="active"?"on":a.status==="done"?"done":"";
-  const st=a.status==="active"?"En cours":a.status==="done"?"Terminé":"Prêt";
+  const st=a.status==="active"?tr("inProgress"):a.status==="done"?tr("done"):tr("ready");
   const scope=roles[n]&&roles[n].scope!=="global"?`<span class="badge">${esc(roles[n].scope)}</span>`:"";
   const skills=Object.entries(a.skills).map(([k,v])=>`<span class="chip skill">skill · ${esc(k)}${v>1?" ×"+v:""}</span>`).join("");
   const tools=Object.entries(a.toolsUsed).filter(([k])=>k!=="Skill").sort((x,y)=>y[1]-x[1]).slice(0,5).map(([k,v])=>`<span class="chip" title="${esc(k)}">${esc(toolLabel(k))} ${v}</span>`).join("");
   return `<button class="agent ${a.status==="active"?"active":""}" data-name="${esc(n)}" type="button">
     <div class="ah"><span class="av">${esc(initials(n))}</span><div style="min-width:0"><div class="an">${esc(nameOf(n))}</div>
-    <div class="as"><span class="dot ${dot}"></span>${st} · ${a.tools} actions <span class="badge ${isCodex(n)?"codex":""}">${isCodex(n)?"Codex":"Claude"}</span>${scope}</div></div></div>
+    <div class="as"><span class="dot ${dot}"></span>${st} · ${a.tools} ${tr("actionCount")} <span class="badge ${isCodex(n)?"codex":""}">${isCodex(n)?"Codex":"Claude"}</span>${scope}</div></div></div>
     <div class="now">${esc(a.now||"—")}</div>
     ${skills||tools?`<div class="chips">${skills}${tools}</div>`:""}
   </button>`;
@@ -494,7 +753,7 @@ function card(n,a,s){
 function renderIdle(agents){
   const idle=Object.keys(roles).filter(n=>!agents[n]);
   $("idlewrap").hidden=!idle.length;
-  $("idle").innerHTML=idle.map(n=>`<button type="button" data-name="${esc(n)}" title="${esc(roles[n].description)}">${esc(nameOf(n))}</button>`).join("");
+  $("idle").innerHTML=idle.map(n=>`<button type="button" data-name="${esc(n)}" title="${esc(roleDescription(n))}">${esc(nameOf(n))}</button>`).join("");
 }
 let scores={bugs:[]};
 const SEVS=["critique","majeur","mineur","style"];
@@ -507,13 +766,13 @@ function renderScores(s){
   const per=[1,2,3].map(c=>({c,p:bugs.filter(b=>b.cycle===c).reduce((t,b)=>t+pts(b),0),n:bugs.filter(b=>b.cycle===c).length}));
   const max=Math.max(1,...per.map(x=>Math.max(0,x.p)));
   $("cycles").innerHTML=per.map(x=>`<div class="hbar" title="Cycle ${x.c} : ${x.p} points, ${x.n} bug${x.n>1?"s":""}"><span class="n">Cycle ${x.c} <span class="muted">· ${x.n} bug${x.n>1?"s":""}</span></span><span class="track"><span class="fill" style="display:block;width:${(Math.max(0,x.p)/max*100).toFixed(1)}%"></span></span><span class="v">${x.p}</span></div>`).join("");
-  $("bugs").innerHTML=bugs.length?[...bugs].reverse().map(b=>`<div class="bug ${b.status}"><span class="sev ${SEVS.includes(b.severity)?b.severity:"style"}">${esc(SEVS.includes(b.severity)?b.severity:"style")}</span><b>${esc(b.id)}</b> <span class="t">${esc(b.title)}</span>
-    <div class="m mono">${esc(base(b.file))}:${esc(b.line)} · ${esc(b.status)} · ${b.status==="rejeté"?"−3":"+"+b.points} pts</div></div>`).join(""):'<div class="empty">Aucun bug signalé sur ce travail.</div>';
+  $("bugs").innerHTML=bugs.length?[...bugs].reverse().map(b=>`<div class="bug ${b.status}"><span class="sev ${SEVS.includes(b.severity)?b.severity:"style"}">${esc(tr(SEVERITY_LABELS[SEVS.includes(b.severity)?b.severity:"style"]))}</span><b>${esc(b.id)}</b> <span class="t">${esc(b.title)}</span>
+    <div class="m mono">${esc(base(b.file))}:${esc(b.line)} · ${esc(Object.prototype.hasOwnProperty.call(STATUS_LABELS,b.status)?tr(STATUS_LABELS[b.status]):b.status)} · ${b.status==="rejeté"?"−3":"+"+b.points} pts</div></div>`).join(""):`<div class="empty">${tr("noBugs")}</div>`;
 }
 
 /* ---------- notifications système ---------- */
 function notifOn(){ try{return localStorage.getItem("hub-notif")==="1"&&Notification.permission==="granted";}catch(e){return false;} }
-function paintNotifBtn(){ $("notif").textContent=notifOn()?"Notifications activées":"Activer les notifications"; }
+function paintNotifBtn(){ $("notif").textContent=notifOn()?tr("notificationsOn"):tr("enableNotifications"); }
 $("notif").onclick=async()=>{
   try{
     if(notifOn()){localStorage.setItem("hub-notif","0");}
@@ -540,7 +799,7 @@ function openDrawer(n){
   if(openName===null) drawerTrigger=document.activeElement;
   openName=n; openRun=null; lastSig="";
   $("dav").textContent=initials(n); $("dtitle").textContent=nameOf(n);
-  $("dbody").innerHTML='<div class="empty">Chargement…</div>';
+  $("dbody").innerHTML=`<div class="empty">${tr("loading")}</div>`;
   $("drawer").classList.add("show"); $("shade").classList.add("show"); $("drawer").inert=false;
   $("dclose").focus();
   loadTranscript(true);
@@ -555,61 +814,61 @@ function closeDrawer(){
 function humanTool(name,t){
   const [desc,cmd]=String(t||"").split(" — ");
   switch(name){
-    case "Read": return {txt:"Lit le fichier "+base(t)};
-    case "Edit": case "MultiEdit": return {txt:"Modifie le fichier "+base(t)};
-    case "Write": return {txt:"Écrit le fichier "+base(t)};
-    case "Bash": return {txt:"Exécute : "+desc,cmd:cmd};
-    case "Grep": return {txt:"Cherche « "+t+" » dans le code"};
-    case "Glob": return {txt:"Cherche des fichiers : "+t};
-    case "Skill": return {txt:"Utilise la skill "+t};
-    case "Agent": case "Task": return {txt:"Délègue une mission : "+t};
-    case "AskUserQuestion": return {txt:"Te pose une question"};
-    case "WebSearch": return {txt:"Cherche sur le web : "+t};
-    case "WebFetch": return {txt:"Lit une page web"};
-    case "TodoWrite": return {txt:"Met à jour sa liste de tâches"};
+    case "Read": return {txt:tr("readFile")+base(t)};
+    case "Edit": case "MultiEdit": return {txt:tr("editFile")+base(t)};
+    case "Write": return {txt:tr("writeFile")+base(t)};
+    case "Bash": return {txt:tr("execute")+desc,cmd:cmd};
+    case "Grep": return {txt:tr("searchOpen")+t+tr("inCode")};
+    case "Glob": return {txt:tr("searchFiles")+t};
+    case "Skill": return {txt:tr("useSkill")+t};
+    case "Agent": case "Task": return {txt:tr("delegateMission")+t};
+    case "AskUserQuestion": return {txt:tr("asks")};
+    case "WebSearch": return {txt:tr("searchWeb")+t};
+    case "WebFetch": return {txt:tr("readWeb")};
+    case "TodoWrite": return {txt:tr("updateTodo")};
     case "exec_command": case "exec": case "shell": {
       const m=/"?cmd"?\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(String(t||""));
       let c=t; if(m){ try{c=JSON.parse('"'+m[1]+'"');}catch(e){c=m[1];} }
-      return {txt:"Exécute une commande",cmd:c};
+      return {txt:tr("runCommand"),cmd:c};
     }
-    case "apply_patch": return {txt:"Modifie des fichiers"};
-    case "spawn_agent": return {txt:"Lance un sous-agent"};
-    default: return {txt:(name||"Action"),cmd:t};
+    case "apply_patch": return {txt:tr("editFiles")};
+    case "spawn_agent": return {txt:tr("launchSubagent")};
+    default: return {txt:(name||tr("action")),cmd:t};
   }
 }
 function itemHtml(it,isOrch){
   if(it.k==="result"){
     const line=String(it.t||"").split("\n").map(x=>x.trim()).find(Boolean)||"";
-    return `<details class="res ${it.err?"err":""}"><summary><b>${it.err?"Échec":"Réussi"}</b><span>${esc(line.slice(0,120))}</span></summary><pre>${esc(it.t||"(rien)")}</pre></details>`;
+    return `<details class="res ${it.err?"err":""}"><summary><b>${it.err?tr("failure"):tr("success")}</b><span>${esc(line.slice(0,120))}</span></summary><pre>${esc(it.t||tr("nothing"))}</pre></details>`;
   }
   if(it.k==="tool"){
     const h=humanTool(it.name,it.t);
-    return `<div class="it tool"><span class="lab">Action</span>${esc(h.txt)}${h.cmd?`<span class="cmd">${esc(h.cmd)}</span>`:""}</div>`;
+    return `<div class="it tool"><span class="lab">${tr("action")}</span>${esc(h.txt)}${h.cmd?`<span class="cmd">${esc(h.cmd)}</span>`:""}</div>`;
   }
-  const lab=it.k==="mission"?(isOrch?"Ta demande":"Mission reçue"):"Message";
+  const lab=it.k==="mission"?(isOrch?tr("yourRequest"):tr("missionReceived")):tr("message");
   return `<div class="it ${it.k}"><span class="lab">${lab}</span>${esc(it.t)}</div>`;
 }
 async function loadTranscript(scrollEnd){
   if(openName===null) return;
   const s=currentSession(sessions()); const a=s?derive(s.id).agents[openName]:null; const sel=$("druns");
-  if(!a){ $("drunswrap").hidden=true; $("ddot").className="dot"; $("dstatus").textContent="Pas encore lancé sur ce travail";
-    $("dbody").innerHTML=`<div class="empty">${esc(nameOf(openName))} n'a pas encore travaillé ici.<br>${esc(roles[openName]?.description||"")}</div>`; return; }
+  if(!a){ $("drunswrap").hidden=true; $("ddot").className="dot"; $("dstatus").textContent=tr("notStarted");
+    $("dbody").innerHTML=`<div class="empty">${esc(nameOf(openName))}${tr("notWorked")}<br>${esc(roleDescription(openName))}</div>`; return; }
   const runs=[...a.runs].reverse();
   if(!openRun&&runs[0]) openRun=runs[0].id;
   $("drunswrap").hidden=runs.length<2;
-  sel.innerHTML=runs.map((r,i)=>`<option value="${esc(r.id)}" ${r.id===openRun?"selected":""}>Mission ${runs.length-i} · ${hm(r.ts)}</option>`).join("");
+  sel.innerHTML=runs.map((r,i)=>`<option value="${esc(r.id)}" ${r.id===openRun?"selected":""}>${tr("mission")} ${runs.length-i} · ${hm(r.ts)}</option>`).join("");
   $("ddot").className="dot "+(a.status==="active"?"on":a.status==="done"?"done":"");
-  const stw=a.status==="active"?"En train de travailler":a.status==="done"?"Terminé":"";
+  const stw=a.status==="active"?tr("working"):a.status==="done"?tr("done"):"";
   $("dstatus").textContent=[stw,a.now].filter((x,i,arr)=>x&&arr.indexOf(x)===i).join(" · ");
   const run=a.runs.find(r=>r.id===openRun);
   let url=run?(run.path?"/api/transcript?path="+encodeURIComponent(run.path):run.codex?"/api/transcript?source=codex&thread="+encodeURIComponent(run.id):"/api/transcript?agent_id="+encodeURIComponent(run.id)):(a.transcript?"/api/transcript?path="+encodeURIComponent(a.transcript):"");
   if(!url&&openName==="codex") url="/api/transcript?source=codex&session="+encodeURIComponent(s.id);
-  if(!url){$("dbody").innerHTML='<div class="empty">Le détail apparaîtra dès la première action.</div>';return;}
+  if(!url){$("dbody").innerHTML=`<div class="empty">${tr("detailsLater")}</div>`;return;}
   let items=[]; try{items=(await (await fetch(url)).json()).items;}catch(e){}
   const sig=url+items.length+":"+(items.at(-1)?.t||"").length; if(sig===lastSig) return; lastSig=sig;
   const body=$("dbody"), atEnd=body.scrollHeight-body.scrollTop-body.clientHeight<80;
   const shown=items.filter(it=>!(it.k==="mission"&&/^(Base directory for this skill|Note: |\[Request interrupted|Caveat: )/.test(it.t)));
-  body.innerHTML=shown.length?shown.map(it=>itemHtml(it,openName==="")).join(""):'<div class="empty">Rien encore.</div>';
+  body.innerHTML=shown.length?shown.map(it=>itemHtml(it,openName==="")).join(""):`<div class="empty">${tr("nothingYet")}</div>`;
   if(scrollEnd||atEnd) body.scrollTop=body.scrollHeight;
 }
 
@@ -645,7 +904,7 @@ async function poll(){
     lastScores=sc; scores=JSON.parse(sc);
     if(changed) render(); else if(openName!==null) loadTranscript(false);
     booted=true; syncAlive();
-  }catch(e){$("livetxt").textContent="Serveur arrêté : lance bin/hub";}
+  }catch(e){$("livetxt").textContent=tr("serverStopped");}
 }
 function loadAgents(){return fetch("/api/agents").then(r=>r.json()).then(l=>{roles={};l.forEach(a=>roles[a.name]=a);}).catch(()=>{});}
 paintNotifBtn();
