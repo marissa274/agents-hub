@@ -19,6 +19,8 @@ Je n'arrivais pas à voir mes agents travailler, alors j'ai créé Agents Hub : 
 - Un scoreboard pour le reviewer : les bugs trouvés dans la tâche, sur 3 cycles de revue.
 - Trois thèmes : Sombre (par défaut), Rose et Clair.
 
+Le tableau de bord utilise automatiquement l’anglais si le navigateur est en anglais ; sinon, il conserve l’interface française. Les transcriptions et les demandes des agents gardent leur langue d’origine.
+
 ## Installation
 
 Prérequis : macOS ou Linux, Python 3.8+, Claude Code et/ou Codex. Chrome est facultatif (sinon ton navigateur habituel est utilisé).

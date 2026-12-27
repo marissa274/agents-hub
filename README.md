@@ -19,7 +19,7 @@ I couldn't see my agents while they were working, so I built Agents Hub: a dashb
 - A scoreboard for the reviewer: the bugs found in the task, over 3 review cycles.
 - Three themes: Dark (default), Pink and Light.
 
-The interface is in French for now (an English version is welcome, see [Contributing](#contributing)).
+The dashboard automatically uses English when your browser language is English; otherwise it keeps the original French interface. Agent prompts and transcripts remain in their original language.
 
 ## Install
 
