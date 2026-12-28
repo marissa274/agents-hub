@@ -257,7 +257,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding-blo
   </aside>
 </main>
 
-<footer class="version"><span data-i18n="version">Version :</span> @@AGENTS_HUB_VERSION@@</footer>
+<footer class="version"><span data-i18n="version">Version :</span> <span id="version-value">@@AGENTS_HUB_VERSION@@</span></footer>
 
 <div id="shade"></div>
 <aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle" inert>
@@ -293,6 +293,7 @@ const TEXT={
     theme:"Thème",
     displayedMission:"Mission affichée",
     version:"Version :",
+    unknownVersion:"inconnu",
     showDetails:"Voir le détail",
     hideDetails:"Masquer",
     claudeOrchestrator:"Orchestrateur Claude",
@@ -409,6 +410,7 @@ const TEXT={
     theme:"Theme",
     displayedMission:"Displayed mission",
     version:"Version:",
+    unknownVersion:"unknown",
     showDetails:"View details",
     hideDetails:"Hide",
     claudeOrchestrator:"Claude orchestrator",
@@ -507,6 +509,8 @@ function tr(key,values={}){
   return TEXT[lang][key].replace(/\{(\w+)\}/g,(_,name)=>String(values[name]??""));
 }
 document.documentElement.lang=lang;
+const versionValue=document.getElementById("version-value");
+if(versionValue.textContent==="inconnu") versionValue.textContent=tr("unknownVersion");
 document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=tr(el.dataset.i18n));
 document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",tr(el.dataset.i18nAria)));
 document.documentElement.style.setProperty("--show-details",JSON.stringify(tr("showDetails")));
@@ -603,7 +607,10 @@ function verb(e){
     case "Bash": return tr("execute")+d;
     case "Grep": case "Glob": return tr("searchOpen")+d+tr("searchClose");
     case "Skill": return tr("useSkill")+d;
-    case "Agent": case "Task": { const [s,...r]=d.split(":"); return tr("delegate")+s+" :"+r.join(":"); }
+    case "Agent": case "Task": {
+      const [s,...r]=d.split(":"), name=s.trim(), who=name?nameOf(name):"";
+      return tr("delegate")+who+(r.length?(lang==="en"?": ":" : ")+r.join(":").trimStart():"");
+    }
     case "spawn_agent": return tr("startSubagent")+d;
     case "AskUserQuestion": return tr("asks");
     case "WebSearch": return tr("searchWeb")+d;
