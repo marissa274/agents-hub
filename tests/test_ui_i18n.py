@@ -1,6 +1,8 @@
 """Dependency-free regression checks for the bilingual dashboard."""
 import json
 import re
+import shutil
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -29,6 +31,54 @@ class TranslationTest(unittest.TestCase):
         self.assertIn('aria-label="Thème" data-i18n-aria="theme"', HTML)
         self.assertIn('data-i18n="duration">Durée</div>', HTML)
         self.assertIn('data-i18n="close">Fermer</button>', HTML)
+
+    def test_version_placeholder_is_preserved(self):
+        self.assertIn('<span id="version-value">@@AGENTS_HUB_VERSION@@</span>', HTML)
+        self.assertEqual(HTML.count("@@AGENTS_HUB_VERSION@@"), 1)
+        self.assertIn('unknownVersion:"inconnu"', HTML)
+        self.assertIn('unknownVersion:"unknown"', HTML)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is optional for UI behavior checks")
+    def test_delegate_and_version_localization(self):
+        # Execute the dashboard's actual initialization and verb() without
+        # adding a browser/DOM library dependency to the project.
+        script = HTML.rsplit("<script>", 1)[1].split("</script>", 1)[0]
+        initialization = script.split("/* ---------- sessions ---------- */", 1)[0]
+        verb = "function verb(" + script.split("function verb(", 1)[1].split("function lastPara(", 1)[0]
+        harness = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const script = process.argv[1];
+for (const language of ["en-US", "fr-FR", "de-DE"]) {
+  for (const originalVersion of ["inconnu", "abc1234"]) {
+    const version = {textContent: originalVersion};
+    const context = vm.createContext({
+      navigator: {language},
+      document: {
+        documentElement: {style: {setProperty() {}}},
+        getElementById(id) { assert.equal(id, "version-value"); return version; },
+        querySelectorAll() { return []; },
+      },
+    });
+    vm.runInContext(script, context);
+    const result = vm.runInContext(`
+      roles.developpeur = {description: TEXT.fr.description_developpeur};
+      roles["custom-review"] = {description: "Custom agent"};
+      JSON.stringify([
+        verb({tool: "Agent", detail: "developpeur : Fix: tests"}),
+        verb({tool: "Task", detail: "custom-review: Run checks"}),
+        verb({tool: "Agent", detail: "NoDetails"}),
+      ])
+    `, context);
+    const english = language === "en-US";
+    assert.deepEqual(JSON.parse(result), english
+      ? ["Delegates to Developer: Fix: tests", "Delegates to custom-review: Run checks", "Delegates to NoDetails"]
+      : ["Délègue à developpeur : Fix: tests", "Délègue à custom-review : Run checks", "Délègue à NoDetails"]);
+    assert.equal(version.textContent, originalVersion === "inconnu" && english ? "unknown" : originalVersion);
+  }
+}
+"""
+        subprocess.run(["node", "-e", harness, initialization + verb], check=True, timeout=10)
 
 
 if __name__ == "__main__":
