@@ -39,6 +39,46 @@ class TranslationTest(unittest.TestCase):
         self.assertIn('unknownVersion:"unknown"', HTML)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is optional for UI behavior checks")
+    def test_language_switch_survives_reload(self):
+        for code in ("en", "fr"):
+            self.assertIn(f'<button type="button" data-lang="{code}"', HTML)
+        script = HTML.rsplit("<script>", 1)[1].split("</script>", 1)[0]
+        initialization = script.split("/* ---------- sessions ---------- */", 1)[0]
+        harness = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const saved = new Map([["hub-lang", "invalid"]]);
+let reloads = 0;
+function load(language) {
+  const buttons = ["fr", "en"].map(lang => ({
+    dataset: {lang}, setAttribute(key, value) { this[key] = value; }
+  }));
+  const document = {
+    documentElement: {style: {setProperty() {}}},
+    getElementById() { return {textContent: "abc1234"}; },
+    querySelectorAll(selector) { return selector === "[data-lang]" ? buttons : []; }
+  };
+  vm.runInNewContext(process.argv[1], {
+    document, navigator: {language}, location: {reload() { reloads++; }},
+    localStorage: {getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value)}
+  });
+  const active = buttons.filter(button => button["aria-pressed"] === "true");
+  assert.deepEqual(active.map(button => button.dataset.lang), [document.documentElement.lang]);
+  return buttons;
+}
+const [fr, en] = load("en-US");
+assert.equal(en["aria-pressed"], "true");
+en.onclick();
+assert.equal(reloads, 0);
+fr.onclick();
+assert.equal(reloads, 1);
+assert.equal(load("en-US")[0]["aria-pressed"], "true");
+load("en-US")[1].onclick();
+assert.equal(load("fr-FR")[1]["aria-pressed"], "true");
+"""
+        subprocess.run(["node", "-e", harness, initialization], check=True, timeout=10)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is optional for UI behavior checks")
     def test_delegate_and_version_localization(self):
         # Execute the dashboard's actual initialization and verb() without
         # adding a browser/DOM library dependency to the project.

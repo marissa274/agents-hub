@@ -197,6 +197,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding-blo
     <label for="session" class="muted" style="font-size:12.5px" data-i18n="work">Travail</label>
     <span class="selwrap"><select id="session" class="select"></select></span>
     <span class="spacer"></span>
+    <div class="theme" role="group" aria-label="Langue" data-i18n-aria="language">
+      <button type="button" data-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
+      <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </div>
     <div class="theme" role="group" aria-label="Thème" data-i18n-aria="theme">
       <button type="button" data-theme-btn="rose" aria-pressed="false" data-i18n="rose">Rose</button>
       <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n="light">Clair</button>
@@ -290,6 +294,7 @@ const TEXT={
     liveFeed:"Flux en direct",
     selectedWork:"Seulement le travail sélectionné",
     close:"Fermer",
+    language:"Langue",
     theme:"Thème",
     displayedMission:"Mission affichée",
     version:"Version :",
@@ -407,6 +412,7 @@ const TEXT={
     liveFeed:"Live feed",
     selectedWork:"Only the selected task",
     close:"Close",
+    language:"Language",
     theme:"Theme",
     displayedMission:"Displayed mission",
     version:"Version:",
@@ -504,7 +510,22 @@ const TEXT={
   }
 };
 // Keep protocol values and user-provided text unchanged; localize the UI only.
-const lang=/^en(?:-|$)/i.test(navigator.language||"")?"en":"fr";
+function preferredLanguage(){
+  let saved;
+  try{saved=localStorage.getItem("hub-lang");}catch(e){}
+  if(saved==="en"||saved==="fr") return saved;
+  return /^en(?:-|$)/i.test(navigator.language||"")?"en":"fr";
+}
+const lang=preferredLanguage();
+document.querySelectorAll("[data-lang]").forEach(button=>{
+  const choice=button.dataset.lang;
+  button.setAttribute("aria-pressed",String(choice===lang));
+  button.onclick=()=>{
+    if(choice===lang) return;
+    try{localStorage.setItem("hub-lang",choice);}catch(e){return;}
+    location.reload();
+  };
+});
 function tr(key,values={}){
   return TEXT[lang][key].replace(/\{(\w+)\}/g,(_,name)=>String(values[name]??""));
 }
