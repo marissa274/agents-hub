@@ -45,6 +45,9 @@ document.documentElement.setAttribute("data-theme",t);})();
 .theme button:last-child{border-right:0}
 .theme button:hover{background:var(--subtle)}
 .theme button[aria-pressed="true"]{background:var(--primary);color:var(--primary-fg)}
+/* contour clavier à l'intérieur du bouton : .theme (overflow:hidden) cache ce qui dépasse */
+.theme button:focus-visible{outline-offset:-4px}
+.theme button[aria-pressed="true"]:focus-visible{outline-color:var(--primary-fg)}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}

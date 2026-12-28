@@ -32,6 +32,11 @@ class TranslationTest(unittest.TestCase):
         self.assertIn('data-i18n="duration">Durée</div>', HTML)
         self.assertIn('data-i18n="close">Fermer</button>', HTML)
 
+    def test_header_buttons_show_keyboard_focus(self):
+        # .theme hides overflow: the outline must stay inside the button, and contrast with the active one
+        self.assertRegex(HTML, r"\.theme button:focus-visible\{outline-offset:-\d+px\}")
+        self.assertIn('.theme button[aria-pressed="true"]:focus-visible{outline-color:var(--primary-fg)}', HTML)
+
     def test_version_placeholder_is_preserved(self):
         self.assertIn('<span id="version-value">@@AGENTS_HUB_VERSION@@</span>', HTML)
         self.assertEqual(HTML.count("@@AGENTS_HUB_VERSION@@"), 1)
