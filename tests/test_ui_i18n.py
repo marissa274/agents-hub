@@ -125,6 +125,34 @@ for (const language of ["en-US", "fr-FR", "de-DE"]) {
 """
         subprocess.run(["node", "-e", harness, initialization + verb], check=True, timeout=10)
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is optional for UI behavior checks")
+    def test_action_count_singular(self):
+        script = HTML.rsplit("<script>", 1)[1].split("</script>", 1)[0]
+        initialization = script.split("/* ---------- sessions ---------- */", 1)[0]
+        harness = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+for (const [language, expected] of [
+  ["en-US", ["0 actions", "1 action", "2 actions"]],
+  ["fr-FR", ["0 action", "1 action", "2 actions"]],
+]) {
+  const context = vm.createContext({
+    navigator: {language},
+    document: {
+      documentElement: {style: {setProperty() {}}},
+      getElementById() { return {textContent: "abc1234"}; },
+      querySelectorAll() { return []; },
+    },
+  });
+  vm.runInContext(process.argv[1], context);
+  const result = vm.runInContext("JSON.stringify([0, 1, 2].map(actionCount))", context);
+  assert.deepEqual(JSON.parse(result), expected);
+}
+"""
+        subprocess.run(["node", "-e", harness, initialization], check=True, timeout=10)
+        # The agent cards and the bar tooltips both use it.
+        self.assertEqual(HTML.count("${actionCount(a.tools)}"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

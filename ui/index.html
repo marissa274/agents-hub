@@ -368,6 +368,7 @@ const TEXT={
     chartAria:"Actions au fil du temps",
     currentWork:"Travail en cours",
     actionCount:"actions",
+    actionCountOne:"action",
     mission:"Mission",
     notWorked:" n'a pas encore travaillé ici.",
     actionsInterval:"Actions par tranche de {minutes} min",
@@ -486,6 +487,7 @@ const TEXT={
     chartAria:"Actions over time",
     currentWork:"Current task",
     actionCount:"actions",
+    actionCountOne:"action",
     mission:"Mission",
     notWorked:" has not worked here yet.",
     actionsInterval:"Actions per {minutes}-min interval",
@@ -531,6 +533,10 @@ document.querySelectorAll("[data-lang]").forEach(button=>{
 });
 function tr(key,values={}){
   return TEXT[lang][key].replace(/\{(\w+)\}/g,(_,name)=>String(values[name]??""));
+}
+function actionCount(n){
+  // French uses the singular for zero too
+  return `${n} ${tr(n===1||(n===0&&lang==="fr")?"actionCountOne":"actionCount")}`;
 }
 document.documentElement.lang=lang;
 const versionValue=document.getElementById("version-value");
@@ -715,7 +721,7 @@ function barChart(agents){
   const rows=Object.values(agents).filter(a=>a.tools>0).sort((a,b)=>b.tools-a.tools).slice(0,8);
   if(!rows.length){$("bars").innerHTML=`<div class="empty">${tr("noActions")}</div>`;return;}
   const max=rows[0].tools;
-  $("bars").innerHTML=rows.map(a=>`<div class="hbar" title="${esc(nameOf(a.name))} : ${a.tools} ${tr("actionCount")}"><span class="n">${esc(nameOf(a.name))}</span><span class="track"><span class="fill" style="display:block;width:${(a.tools/max*100).toFixed(1)}%"></span></span><span class="v">${a.tools}</span></div>`).join("");
+  $("bars").innerHTML=rows.map(a=>`<div class="hbar" title="${esc(nameOf(a.name))} : ${actionCount(a.tools)}"><span class="n">${esc(nameOf(a.name))}</span><span class="track"><span class="fill" style="display:block;width:${(a.tools/max*100).toFixed(1)}%"></span></span><span class="v">${a.tools}</span></div>`).join("");
 }
 
 /* ---------- rendu ---------- */
@@ -776,7 +782,7 @@ function card(n,a,s){
   const tools=Object.entries(a.toolsUsed).filter(([k])=>k!=="Skill").sort((x,y)=>y[1]-x[1]).slice(0,5).map(([k,v])=>`<span class="chip" title="${esc(k)}">${esc(toolLabel(k))} ${v}</span>`).join("");
   return `<button class="agent ${a.status==="active"?"active":""}" data-name="${esc(n)}" type="button">
     <div class="ah"><span class="av">${esc(initials(n))}</span><div style="min-width:0"><div class="an">${esc(nameOf(n))}</div>
-    <div class="as"><span class="dot ${dot}"></span>${st} · ${a.tools} ${tr("actionCount")} <span class="badge ${isCodex(n)?"codex":""}">${isCodex(n)?"Codex":"Claude"}</span>${scope}</div></div></div>
+    <div class="as"><span class="dot ${dot}"></span>${st} · ${actionCount(a.tools)} <span class="badge ${isCodex(n)?"codex":""}">${isCodex(n)?"Codex":"Claude"}</span>${scope}</div></div></div>
     <div class="now">${esc(a.now||"—")}</div>
     ${skills||tools?`<div class="chips">${skills}${tools}</div>`:""}
   </button>`;
