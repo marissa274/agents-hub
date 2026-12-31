@@ -1,4 +1,4 @@
-"""Adaptateurs d'outils (Codex, ...). Voir adapters/codex.py pour l'interface."""
-from . import codex, gemini
+"""Adaptateurs d'outils (Codex, Cursor, Gemini, ...). Voir adapters/codex.py pour l'interface."""
+from . import codex, cursor, gemini
 
-ADAPTERS = [codex, gemini]
+ADAPTERS = [codex, cursor, gemini]
