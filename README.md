@@ -38,7 +38,20 @@ The installer never replaces what you already have and backs up your settings be
 
 ### Linux
 
-Tested so far on Debian 12 (bookworm) with Python 3.11, in a headless session (no graphical display): install, hooks, server and uninstall work, and without a display the hub prints its URL instead of opening a window. On Linux the hub looks for a Chromium based browser to open its window: Chrome (`google-chrome`, `google-chrome-stable`), Chromium (`chromium`, `chromium-browser`), Brave (`brave-browser`, and `brave` on Arch based distributions) and Edge (`microsoft-edge`, `microsoft-edge-stable`). If none of them is installed, your default browser is used instead.
+Tested so far on:
+
+| Distribution | Python | Display | Browser |
+|---|---|---|---|
+| Debian 12 (bookworm) | 3.11 | none | none |
+| Ubuntu 26.04 LTS | 3.14 | XFCE | Brave 159 |
+| Fedora 45 | 3.15 | XFCE | Chromium 159 |
+| Arch Linux (January 2027) | 3.14 | XFCE | Chromium 159 |
+
+Install, hooks, server and uninstall work on all of them. With a display, the hub window opens, follows the agents live and never opens twice for the same task; without one, the hub prints its URL instead of opening a window. Ubuntu, Fedora and Arch were tested in containers with a virtual screen and simulated Claude Code events.
+
+If Google Chrome has never been opened on your machine, it first shows its terms of service: the hub window only appears once you have answered.
+
+On Linux the hub looks for a Chromium based browser to open its window: Chrome (`google-chrome`, `google-chrome-stable`), Chromium (`chromium`, `chromium-browser`), Brave (`brave-browser`, and `brave` on Arch based distributions) and Edge (`microsoft-edge`, `microsoft-edge-stable`). If none of them is installed, your default browser is used instead.
 
 If you test it on another distribution, please add it to this list (see [Contributing](CONTRIBUTING.md)).
 
