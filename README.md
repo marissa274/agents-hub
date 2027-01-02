@@ -8,7 +8,7 @@ A live dashboard that shows what your Claude Code and Codex agents are doing.
 
 I couldn't see my agents while they were working, so I built Agents Hub: a dashboard that shows, live, what my Claude Code and Codex agents are doing. It's my first open source project. I'm sharing it so anyone can use it, adapt it to their needs and fix the issues they run into.
 
-![Agents Hub](docs/screenshot.png)
+![Agents Hub](docs/screenshot-en.png)
 
 ## What it does
 
