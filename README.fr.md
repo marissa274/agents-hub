@@ -38,7 +38,20 @@ L'installation ne remplace rien de ce que tu as déjà et sauvegarde tes réglag
 
 ### Linux
 
-Testé pour l'instant sur Debian 12 (bookworm) avec Python 3.11, en session sans affichage graphique : l'installation, les hooks, le serveur et la désinstallation fonctionnent, et sans affichage le hub affiche son URL au lieu d'ouvrir une fenêtre. Sous Linux, le hub cherche un navigateur basé sur Chromium pour ouvrir sa fenêtre : Chrome (`google-chrome`, `google-chrome-stable`), Chromium (`chromium`, `chromium-browser`), Brave (`brave-browser`, et `brave` sur les distributions basées sur Arch) et Edge (`microsoft-edge`, `microsoft-edge-stable`). Si aucun d'eux n'est installé, ton navigateur par défaut est utilisé à la place.
+Testé pour l'instant sur :
+
+| Distribution | Python | Affichage | Navigateur |
+|---|---|---|---|
+| Debian 12 (bookworm) | 3.11 | aucun | aucun |
+| Ubuntu 26.04 LTS | 3.14 | XFCE | Brave 159 |
+| Fedora 45 | 3.15 | XFCE | Chromium 159 |
+| Arch Linux (janvier 2027) | 3.14 | XFCE | Chromium 159 |
+
+L'installation, les hooks, le serveur et la désinstallation fonctionnent sur toutes. Avec un affichage, la fenêtre du hub s'ouvre, suit les agents en direct et ne s'ouvre jamais deux fois pour la même tâche ; sans affichage, le hub affiche son URL au lieu d'ouvrir une fenêtre. Ubuntu, Fedora et Arch ont été testées dans des conteneurs, avec un écran virtuel et des événements Claude Code simulés.
+
+Si Google Chrome n'a jamais été ouvert sur ta machine, il affiche d'abord ses conditions d'utilisation : la fenêtre du hub n'apparaît qu'une fois que tu as répondu.
+
+Sous Linux, le hub cherche un navigateur basé sur Chromium pour ouvrir sa fenêtre : Chrome (`google-chrome`, `google-chrome-stable`), Chromium (`chromium`, `chromium-browser`), Brave (`brave-browser`, et `brave` sur les distributions basées sur Arch) et Edge (`microsoft-edge`, `microsoft-edge-stable`). Si aucun d'eux n'est installé, ton navigateur par défaut est utilisé à la place.
 
 Si tu le testes sur une autre distribution, ajoute-la à cette liste (voir [Contribuer](CONTRIBUTING.md)).
 
